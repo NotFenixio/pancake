@@ -83,7 +83,7 @@ export const Welcome = () => {
     };
     
     return (
-        <div className="flex flex-col items-center justify-center gap-2 bg-white border border-stone-200 rounded-xl p-4 shadow-sm dark:bg-stone-900/50 dark:border-stone-800 w-full max-w-md">
+        <div className="h-screen flex flex-col items-center justify-center gap-2 border border-stone-200 rounded-xl p-4 shadow-sm dark:bg-stone-900/50 dark:border-stone-800 w-full max-w-md">
             <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100 mb-4">
                 Welcome to <AnimatedPancake />!
             </h1>
