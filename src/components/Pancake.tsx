@@ -1,5 +1,3 @@
-import { twMerge } from "tailwind-merge";
-
 export const AnimatedPancake = () => {
   const text = "Pancake";
   const letters = text.split("");

@@ -4,23 +4,21 @@ import { Input } from "./Input.tsx";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {Post} from "./Post.tsx";
-import {Send} from "lucide-react";
 
 export const Homepage = () => {
   const user = useMaelink((state) => state.user);
   const posts = useMaelink((state) => state.posts);
-  const currentPage = useMaelink((state) => state.currentPage);
   const fetchedUsers = useMaelink((state) => state.fetchedUsers);
   
   const logout = useMaelink((state) => state.logout);
   const fetchPosts = useMaelink((state) => state.fetchPosts);
-  const createPost = useMaelink((state) => state.createPost);
+  //const createPost = useMaelink((state) => state.createPost);
   const editPost = useMaelink((state) => state.editPost);
-  const deletePost = useMaelink((state) => state.deletePost);
+  //const deletePost = useMaelink((state) => state.deletePost);
   const editUser = useMaelink((state) => state.editUser);
   const fetchUser = useMaelink((state) => state.fetchUser);
 
-  const [postContent, setPostContent] = useState("");
+  //const [postContent, setPostContent] = useState("");
   const [editingPostId, setEditingPostId] = useState<number | null>(null);
   const [editingPostContent, setEditingPostContent] = useState("");
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -45,7 +43,7 @@ export const Homepage = () => {
     };
     initPage();
   }, [fetchPosts, fetchUser, user?.uuid]);
-
+  /*
   const handleCreatePost = async () => {
     if (!postContent.trim()) {
       toast.error("Post content cannot be empty");
@@ -64,7 +62,7 @@ export const Homepage = () => {
       console.error(error);
     }
   };
-
+  */
   const handleEditPost = async (postId: number) => {
     if (!editingPostContent.trim()) {
       toast.error("Post content cannot be empty");
@@ -84,7 +82,7 @@ export const Homepage = () => {
       console.error(error);
     }
   };
-
+  /*
   const handleDeletePost = async (postId: number) => {
     try {
       await toast.promise(
@@ -97,6 +95,7 @@ export const Homepage = () => {
       console.error(error);
     }
   };
+  */
 
   const handleEditProfile = async () => {
     try {
