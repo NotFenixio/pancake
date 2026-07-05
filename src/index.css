@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+:root {
+    font-family: "Rethink Sans", sans-serif;
+}
+
+.roboto-flex {
+    font-family: "Roboto Flex", "Rethink Sans", sans-serif;
+    font-variation-settings:
+    "slnt" 0,
+    "wdth" 150,
+    "GRAD" 150,
+    "XOPQ" 88,
+    "XTRA" 468,
+    "YOPQ" 79,
+    "YTAS" 750,
+    "YTDE" -203,
+    "YTFI" 738,
+    "YTLC" 514,
+    "YTUC" 712;
+}
+
+@keyframes pancake-wave {
+  0%, 100% {
+    font-variation-settings: "wdth" 100, "wght" 400, "GRAD" 0;
+  }
+  50% {
+    font-variation-settings: "wdth" 150, "wght" 900, "GRAD" 150;
+  }
+}
+
+.animate-pancake-letter {
+  display: inline-block;
+  animation: pancake-wave 2s ease-in-out infinite;
+}
