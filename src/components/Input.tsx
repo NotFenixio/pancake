@@ -1,3 +1,14 @@
+/*
+ * This file is based on code from roarer-2
+ * https://github.com/mybearworld/roarer-2
+ *
+ * Copyright (c) mybearworld
+ * Modifications Copyright (c) 2026 Fen
+ *
+ * Licensed under the MIT License.
+ * See the LICENSE file for the full license text.
+ */
+
 import {
   forwardRef,
   type ComponentPropsWithoutRef
