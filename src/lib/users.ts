@@ -24,6 +24,7 @@ export type FetchedUser = z.infer<typeof FetchedUserSchema>;
 export interface UserSlice {
   fetchedUsers: Map<string, FetchedUser>;
   fetchUser: (userId: string) => Promise<void>;
+  fetchUsers: (userIds: string[]) => Promise<void>;
   editUser: (uuid: string, username: string, pfp?: string, bio?: string) => Promise<void>;
 }
 
@@ -57,10 +58,56 @@ export const createUserSlice: Slice<UserSlice> = (set, get) => {
         throw error;
       }
     },
+    fetchUsers: async (userIds: string[]) => {
+  try {
+    const token = get().token;
+    if (!token) throw new Error("Not authenticated");
+
+    const unique = Array.from(new Set(userIds.filter(Boolean)));
+
+    const CONCURRENCY = 2;
+    const sleep = (ms: number) =>
+      new Promise((resolve) => setTimeout(resolve, ms));
+
+    for (let i = 0; i < unique.length; i += CONCURRENCY) {
+      const batch = unique.slice(i, i + CONCURRENCY);
+
+      await Promise.all(
+        batch.map(async (id) => {
+          try {
+            const res = await fetch(`${get().serverUrl}/user/${id}`, {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+
+            if (!res.ok) return;
+
+            const data = await res.json();
+            const validated = FetchUserResponseSchema.parse(data);
+
+            if (validated.user) {
+              set((state) => {
+                state.fetchedUsers.set(id, validated.user!);
+              });
+            }
+          } catch {
+            // Ignore individual failures.
+          }
+        })
+      );
+
+      if (i + CONCURRENCY < unique.length) {
+        await sleep(1000);
+      }
+    }
+  } catch (error) {
+    throw error;
+  }
+},
     editUser: async (uuid: string, username: string, pfp?: string, bio?: string) => {
       try {
         if (!get().token) throw new Error("Not authenticated");
-        console.log(JSON.stringify({ uuid, username, pfp, bio }))
         const response = await fetch(`${get().serverUrl}/user`, {
           method: "PATCH",
           headers: {

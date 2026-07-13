@@ -28,6 +28,7 @@ export const Welcome = () => {
     const [isRegistering, setIsRegistering] = useState(false);
     
     const [url, setUrl] = useState("");
+    const [wsUrl, setWsUrl] = useState("");
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -35,7 +36,7 @@ export const Welcome = () => {
     const handleLogin = () => {
         try {
             const formData = LoginFormSchema.parse({ url, username, password });
-            toast.promise(login(formData.url, formData.username, formData.password), {
+            toast.promise(login(formData.url, formData.username, formData.password, wsUrl), {
                 loading: "Logging in...",
                 success: "Login successful!",
                 error: (err) => `Login failed: ${err.message}`
@@ -63,10 +64,13 @@ export const Welcome = () => {
                 register(formData.url, formData.username, formData.password),
                 {
                     loading: "Creating account...",
-                    success: "Account created! Please log in.",
+                    success: "Account created! Logging in...",
                     error: (err) => `Registration failed: ${err.message}`
                 }
             );
+            
+            // Log in the user
+            await login(formData.url, formData.username, formData.password, wsUrl);
             
             // Reset form and switch to login
             setPassword("");
@@ -83,119 +87,128 @@ export const Welcome = () => {
     };
     
     return (
-        <div className="h-screen flex flex-col items-center justify-center gap-2 border border-stone-200 rounded-xl p-4 shadow-sm dark:bg-stone-900/50 dark:border-stone-800 w-full max-w-md">
-            <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-100 mb-4">
-                Welcome to <AnimatedPancake />!
-            </h1>
-            
-            {!isRegistering ? (
-                <>
-                    <h2 className="text-lg font-medium text-stone-700 dark:text-stone-300 mb-4 w-full text-center">
-                        Login
-                    </h2>
-                    <Input 
-                        label="Maelink server URL" 
-                        placeholder="https://maelink.example.dev"
-                        value={url}
-                        onChange={(e) => setUrl(e.target.value)}
-                        className="w-full"
-                    />
-                    <Input 
-                        label="Username" 
-                        placeholder="johndoe"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        className="w-full"
-                    />
-                    <Input 
-                        label="Password" 
-                        placeholder="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        type="password"
-                        className="w-full"
-                    />
-                    <Button className="w-full text-white" onClick={handleLogin}>
-                        Login
-                    </Button>
-                    <p className="text-stone-600 dark:text-stone-400 text-sm mt-4">
-                        Don't have an account?{" "}
-                        <button 
-                            onClick={() => {
-                                setIsRegistering(true);
-                                setPassword("");
-                            }}
-                            className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-                        >
-                            Create one
-                        </button>
-                    </p>
-                </>
-            ) : (
-                <>
-                    <h2 className="text-lg font-medium text-stone-700 dark:text-stone-300 mb-4 w-full text-center">
-                        Create Account
-                    </h2>
-                    <Input 
-                        label="Maelink server URL" 
-                        placeholder="https://maelink.example.dev"
-                        value={url}
-                        onChange={(e) => setUrl(e.target.value)}
-                        className="w-full"
-                    />
-                    <Input 
-                        label="Username" 
-                        placeholder="johndoe"
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        className="w-full"
-                    />
-                    <Input 
-                        label="Password" 
-                        placeholder="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        type="password"
-                        className="w-full"
-                    />
-                    <Input 
-                        label="Confirm Password" 
-                        placeholder="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        type="password"
-                        className="w-full"
-                    />
-                    <div className="flex gap-2 w-full">
-                        <Button className="flex-1 text-white" onClick={handleRegister}>
-                            Create Account
-                        </Button>
-                        <Button 
-                            className="flex-1 text-white bg-stone-600 hover:bg-stone-700" 
-                            onClick={() => {
-                                setIsRegistering(false);
-                                setPassword("");
-                                setConfirmPassword("");
-                            }}
-                        >
-                            Back
-                        </Button>
-                    </div>
-                    <p className="text-stone-600 dark:text-stone-400 text-sm mt-4">
-                        Already have an account?{" "}
-                        <button 
-                            onClick={() => {
-                                setIsRegistering(false);
-                                setPassword("");
-                                setConfirmPassword("");
-                            }}
-                            className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-                        >
-                            Login
-                        </button>
-                    </p>
-                </>
-            )}
+        <div className="h-screen flex flex-col items-center justify-center p-4 w-full">
+            <div className="w-full max-w-md p-8">
+                <h1 className="text-2xl font-bold text-stone-900 dark:text-stone-100 mb-6 text-center">
+                    Welcome to <AnimatedPancake />!
+                    You're using an alpha version of Pancake, expect many errors
+                </h1>
+                
+                {!isRegistering ? (
+                    <>
+                        <h2 className="text-lg font-semibold text-stone-700 dark:text-stone-300 mb-6 w-full text-center">
+                                Login
+                        </h2>
+                        <div className="space-y-4">
+                            <Input 
+                                    label="Maelink server url" 
+                                placeholder="https://maelink.example.dev"
+                                value={url}
+                                onChange={(e) => setUrl(e.target.value)}
+                                className="w-full"
+                            />
+                                <Input
+                                    label="Websocket server url"
+                                    placeholder="ws://localhost:7001"
+                                    value={wsUrl}
+                                    onChange={(e) => setWsUrl(e.target.value)}
+                                    className="w-full"
+                                />
+                            <Input 
+                                label="Username" 
+                                placeholder="johndoe"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                className="w-full"
+                            />
+                            <Input 
+                                label="Password" 
+                                placeholder="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                type="password"
+                                className="w-full"
+                            />
+                            <Button className="w-full text-white mt-2" onClick={() => handleLogin()}>
+                                Login
+                            </Button>
+                        </div>
+                        <p className="text-stone-600 dark:text-stone-400 text-sm mt-6 text-center">
+                            Don't have an account?{" "}
+                            <button 
+                                onClick={() => {
+                                    setIsRegistering(true);
+                                    setPassword("");
+                                }}
+                                className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
+                            >
+                                Create one
+                            </button>
+                        </p>
+                    </>
+                ) : (
+                    <>
+                        <h2 className="text-lg font-semibold text-stone-700 dark:text-stone-300 mb-6 w-full text-center">
+                            Create account
+                        </h2>
+                        <div className="space-y-4">
+                            <Input 
+                                label="Maelink server url" 
+                                placeholder="https://maelink.example.dev"
+                                value={url}
+                                onChange={(e) => setUrl(e.target.value)}
+                                className="w-full"
+                            />
+                            <Input
+                                label="Websocket server url"
+                                placeholder="ws://localhost:7001"
+                                value={wsUrl}
+                                onChange={(e) => setWsUrl(e.target.value)}
+                                className="w-full"
+                            />
+                            <Input 
+                                label="Username" 
+                                placeholder="johndoe"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                className="w-full"
+                            />
+                            <Input 
+                                label="Password" 
+                                placeholder="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                type="password"
+                                className="w-full"
+                            />
+                            <Input 
+                                label="Confirm password" 
+                                placeholder="password"
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                type="password"
+                                className="w-full"
+                            />
+                            <Button className="w-full text-white mt-2" onClick={handleRegister}>
+                                Create account
+                            </Button>
+                        </div>
+                        <p className="text-stone-600 dark:text-stone-400 text-sm mt-6 text-center">
+                            Already have an account?{" "}
+                            <button 
+                                onClick={() => {
+                                    setIsRegistering(false);
+                                    setPassword("");
+                                    setConfirmPassword("");
+                                }}
+                                className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
+                            >
+                                Login
+                            </button>
+                        </p>
+                    </>
+                )}
+            </div>
         </div>
     )
 }

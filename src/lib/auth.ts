@@ -21,7 +21,8 @@ export const ResponseUserSchema = z.object({
   username: z.string(),
   pfp: z.string().nullable().optional(),
   bio: z.string().nullable().optional(),
-  token: z.string(),
+  accessToken: z.string().nullable().optional(),
+  refreshToken: z.string().nullable().optional()
 })
 
 export const LoginRequestSchema = z.object({
@@ -56,6 +57,7 @@ const TOKEN_REFRESH_INTERVAL = 1.9 * 60 * 60 * 1000; // 1.9 hours in millisecond
 interface AuthData {
   user: PancakeUser;
   serverUrl: string;
+  wsUrl?: string;
   token: string;
   username: string;
   password: string;
@@ -66,11 +68,12 @@ let tokenRefreshTimer: number | null = null;
 export interface AuthSlice {
   isLoggedIn: boolean;
   serverUrl: string;
+  wsUrl?: string;
   token: string | null;
   user: PancakeUser | null;
   isServerAlive: (url: string) => Promise<void>;
   register: (url: string, username: string, password: string) => Promise<void>;
-  login: (url: string, username: string, password: string) => Promise<void>;
+  login: (url: string, username: string, password: string, wsUrl?: string) => Promise<void>;
   logout: () => void;
   loadCredentials: () => void;
   refreshToken: () => Promise<void>;
@@ -79,6 +82,7 @@ export interface AuthSlice {
 export const createAuthSlice: Slice<AuthSlice> = (set, get) => ({
   isLoggedIn: false,
   serverUrl: "",
+  wsUrl: undefined,
   token: null,
   user: null,
   isServerAlive: async (url: string) => {
@@ -111,7 +115,7 @@ export const createAuthSlice: Slice<AuthSlice> = (set, get) => ({
       throw error;
     }
   },
-  login: async (url: string, username: string, password: string) => {
+  login: async (url: string, username: string, password: string, wsUrl?: string) => {
     try {
       const credentials = LoginRequestSchema.parse({ username, password });
       
@@ -134,6 +138,7 @@ export const createAuthSlice: Slice<AuthSlice> = (set, get) => ({
       set((state) => {
         state.isLoggedIn = true;
         state.serverUrl = url;
+        state.wsUrl = wsUrl;
         const user = validatedResponse.user!;
         state.user = {
           uuid: user.uuid,
@@ -141,12 +146,13 @@ export const createAuthSlice: Slice<AuthSlice> = (set, get) => ({
           pfp: user.pfp,
           bio: user.bio,
         };
-        state.token = user.token;
+        state.token = user.accessToken!;
       });
       const authData: AuthData = {
         user: get().user!,
         serverUrl: url,
-        token: validatedResponse.user!.token,
+        wsUrl,
+        token: validatedResponse.user!.accessToken!,
         username,
         password,
       };
@@ -178,6 +184,7 @@ export const createAuthSlice: Slice<AuthSlice> = (set, get) => ({
           state.isLoggedIn = true;
           state.user = authData.user;
           state.serverUrl = authData.serverUrl;
+          state.wsUrl = authData.wsUrl;
           state.token = authData.token;
         });
         if (tokenRefreshTimer) {
@@ -221,7 +228,7 @@ export const createAuthSlice: Slice<AuthSlice> = (set, get) => ({
       }
       
       set((state) => {
-        state.token = validatedResponse.user!.token;
+        state.token = validatedResponse.user!.accessToken!;
         const user = validatedResponse.user!;
         state.user = {
           uuid: user.uuid,
@@ -234,7 +241,8 @@ export const createAuthSlice: Slice<AuthSlice> = (set, get) => ({
       const updatedAuthData: AuthData = {
         user: get().user!,
         serverUrl: authData.serverUrl,
-        token: validatedResponse.user!.token,
+        wsUrl: authData.wsUrl,
+        token: validatedResponse.user!.accessToken!,
         username: authData.username,
         password: authData.password,
       };

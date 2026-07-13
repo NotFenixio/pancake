@@ -12,7 +12,7 @@ export const App = () => {
   }, [loadCredentials]);
 
   return (
-    <div className="bg-taupe-300 dark:bg-taupe-900 w-full h-full">
+    <div className="bg-taupe-300 dark:bg-taupe-900 w-full h-full flex flex-col justify-center items-center">
       {isLoggedIn ? <Homepage /> : <Welcome />}
     </div>
   )
